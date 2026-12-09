@@ -71,9 +71,11 @@ function App() {
       setNotice("");
     } catch (error) {
       setNotice(error.message);
+      return false;
     } finally {
       setLoading(false);
     }
+    return true;
   }, []);
 
   useEffect(() => {
@@ -125,8 +127,9 @@ function App() {
         },
       );
       resetForm();
-      await loadProducts();
-      setNotice(editing ? "Product updated successfully." : "Product added to inventory.");
+      if (await loadProducts()) {
+        setNotice(editing ? "Product updated successfully." : "Product added to inventory.");
+      }
     } catch (error) {
       setNotice(error.message);
       setFieldErrors(error.fields || {});
@@ -154,8 +157,7 @@ function App() {
     try {
       await request(`/api/products/${encodeURIComponent(product.productId)}`, { method: "DELETE" });
       if (editingId === product.productId) resetForm();
-      await loadProducts();
-      setNotice("Product deleted.");
+      if (await loadProducts()) setNotice("Product deleted.");
     } catch (error) {
       setNotice(error.message);
     }
