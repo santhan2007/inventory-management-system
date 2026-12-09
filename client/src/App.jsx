@@ -295,7 +295,7 @@ function App() {
           <p className="form-intro">{editingId !== null ? "Update the details below and save your changes." : "Add a new item to your inventory."}</p>
           <form onSubmit={handleSubmit} noValidate>
             <label className="field-label" htmlFor="product-id">Product ID <span>*</span></label>
-            <input id="product-id" className={`form-input ${fieldErrors.productId ? "input-error" : ""}`} value={form.productId} onChange={(event) => setForm({ ...form, productId: event.target.value })} placeholder="e.g. PRD-001" disabled={editingId !== null} required maxLength={64} />
+            <input id="product-id" className={`form-input ${fieldErrors.productId ? "input-error" : ""}`} value={form.productId} onChange={(event) => setForm({ ...form, productId: event.target.value })} placeholder="e.g. 101" disabled={editingId !== null} required maxLength={64} />
             {fieldErrors.productId && <span className="field-error">{fieldErrors.productId}</span>}
             <label className="field-label" htmlFor="product-name">Product name <span>*</span></label>
             <input id="product-name" className={`form-input ${fieldErrors.productName ? "input-error" : ""}`} value={form.productName} onChange={(event) => setForm({ ...form, productName: event.target.value })} placeholder="e.g. Wireless headphones" required />

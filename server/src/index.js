@@ -6,6 +6,15 @@ import { validateProduct } from "./validation.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
+const allowedOrigins = new Set(
+  (process.env.CLIENT_ORIGIN || "http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+);
+if (process.env.NODE_ENV !== "production") {
+  allowedOrigins.add("http://localhost:5174");
+}
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT) || 3306,
@@ -17,7 +26,12 @@ const pool = mysql.createPool({
   decimalNumbers: true,
 });
 
-app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:5173" }));
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    return callback(new Error("Origin is not allowed by CORS."));
+  },
+}));
 app.use(express.json({ limit: "20kb" }));
 
 function mapProduct(row) {
@@ -103,6 +117,19 @@ app.delete("/api/products/:id", async (req, res) => {
 app.use((error, _req, res, _next) => {
   console.error(error);
   if (res.headersSent) return;
+  if (error.code === "ER_NO_SUCH_TABLE") {
+    return res.status(503).json({
+      message: "The products table was not found in the configured database.",
+    });
+  }
+  if (
+    error.code === "ER_TRUNCATED_WRONG_VALUE_FOR_FIELD" ||
+    error.code === "ER_TRUNCATED_WRONG_VALUE"
+  ) {
+    return res.status(400).json({
+      message: "A value does not match its MySQL column type. Use a numeric product ID for an INT column, or VARCHAR for IDs containing letters.",
+    });
+  }
   res.status(500).json({ message: "An unexpected server error occurred." });
 });
 

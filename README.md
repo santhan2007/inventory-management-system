@@ -28,7 +28,7 @@ The `products` table should contain these columns:
 
 | Column | Expected type | Notes |
 | --- | --- | --- |
-| `product_id` | `VARCHAR(64)` | Primary key, supplied by the user |
+| `product_id` | `INT` or `VARCHAR(64)` | Primary key, supplied by the user. Use numeric IDs for `INT`. |
 | `product_name` | `VARCHAR` | Required |
 | `category` | `VARCHAR` | Required |
 | `unit_price` | `DECIMAL` | Non-negative |
